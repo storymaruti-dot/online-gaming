@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Santa Sleigh Rush – Build Your Santa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Play Santa Sleigh Rush, collect gifts, create a Christmas card and challenge your friends.">
+<style>
+:root{--night:#0b1d3a;--red:#c8202f;--gold:#ffd25a;--snow:#f6fbff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:var(--night);color:var(--snow);font-family:"Trebuchet MS",Verdana,sans-serif}
+body{overflow-x:hidden}#wrap{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:0 10px}
+.brand{width:100%;max-width:900px;text-align:center;padding:12px 5px 5px;font-weight:900;letter-spacing:1px;color:var(--gold);font-size:clamp(20px,4vw,28px)}
+.brand small{display:block;font-size:11px;color:#c8d8e8;letter-spacing:2px}
+.ad{width:100%;max-width:728px;min-height:50px;display:flex;align-items:center;justify-content:center;font-size:11px;opacity:.55;border:1px dashed #4a6590;margin:5px 0}
+#stage{position:relative;flex:1;width:100%;max-width:900px;height:min(68vh,620px);min-height:350px}
+#c{width:100%;height:100%;display:block;touch-action:manipulation;background:#0b1d3a;border-radius:12px}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:rgba(6,16,38,.9);padding:16px;border-radius:12px;overflow:auto}
+.panel.hide{display:none}h1{font-family:Georgia,serif;font-size:clamp(27px,6vw,48px);color:var(--gold);text-shadow:0 3px 0 var(--red)}
+p{max-width:44ch;line-height:1.45}
+button{font:700 16px "Trebuchet MS",sans-serif;background:var(--red);color:#fff;border:2px solid var(--gold);border-radius:28px;padding:10px 18px;cursor:pointer}
+button.secondary{background:#17395d;border-color:#9ab9d5}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+input,textarea{width:min(100%,300px);padding:9px 11px;border-radius:9px;border:1px solid #819bb8;background:#102b4c;color:white;font:inherit}
+textarea{min-height:54px;resize:vertical}.field{display:flex;flex-direction:column;gap:4px;text-align:left;font-size:12px;color:#d9e8f8}
+#cardPreview{width:min(100%,390px);border:2px solid var(--gold);border-radius:9px;background:#102b4c}#cardCanvas{display:block;width:100%;height:auto;border-radius:7px}
+.note{font-size:11px;color:#b9cce0;max-width:55ch}#challenge{max-width:900px;width:100%;text-align:center;color:#ffe39a;font-size:13px;padding:5px}
+footer{padding:10px 5px 16px;color:#9db5ca;font-size:11px;text-align:center}
+@media(max-width:520px){#stage{height:65vh;min-height:340px}.panel{padding:10px;gap:8px}.ad{min-height:40px}}
+</style>
+</head>
+<body><div id="wrap">
+<div class="brand">🎄 BUILD YOUR SANTA <small>CREATE · PLAY · SHARE CHRISTMAS MAGIC</small></div>
+<div id="challenge"></div>
+<div class="ad">Advertisement space</div>
+<div id="stage"><canvas id="c"></canvas>
+<div class="panel" id="start"><h1>Santa Sleigh Rush</h1><p>Tap, click or press Space to lift the sleigh. Catch gifts and stars. Dodge Christmas trees and snow clouds.</p><button id="play">Play Now 🎮</button><p class="note">Play, create a Christmas card and challenge your friends!</p></div>
+<div class="panel hide" id="over"><h1>Game over!</h1><p id="result"></p><h2 style="color:#ffd25a">🎁 Create your Christmas card</h2>
+<div class="row"><label class="field">Your name<input id="senderName" maxlength="24" placeholder="Your name"></label><label class="field">Friend's name<input id="friendName" maxlength="24" placeholder="Friend's name"></label></div>
+<label class="field">Your message<textarea id="greeting">Wishing you a magical Christmas filled with happiness, love and beautiful surprises!</textarea></label>
+<div id="cardPreview"><canvas id="cardCanvas" width="900" height="600"></canvas></div>
+<div class="row"><button id="makeCard">Update card</button><button class="secondary" id="downloadCard">Download PNG</button></div>
+<div class="row"><button id="shareCard">Share card & invite</button><button class="secondary" id="again">Play again</button></div>
+<p class="note">Your friend receives a greeting and a link to play. Scores are stored locally and are not verified.</p>
+</div></div>
+<div class="ad">Advertisement space</div><footer>Build Your Santa · Santa Sleigh Rush · Merry Christmas! 🎅</footer>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.max(1,W*dpr);cv.height=Math.max(1,H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+let best=0;try{best=+localStorage.getItem('ssr_best')||0}catch(e){}
+let state='menu',santa,items,trees,clouds,snow,score,gifts,speed,t,spawnT,cloudT;
+const stars=[...Array(60)].map(()=>({x:Math.random(),y:Math.random()*.7,r:Math.random()*1.5+.4}));
+const params=new URLSearchParams(location.search),referrer=params.get('from'),refScore=params.get('score');
+if(referrer)document.getElementById('challenge').textContent=`🎅 ${referrer} challenged you${refScore?` with a score of ${refScore}`:''}! Can you beat it?`;
+function reset(){santa={x:W*.22,y:H*.4,vy:0};items=[];trees=[];clouds=[];score=0;gifts=0;speed=3.2;t=0;spawnT=0;cloudT=100;snow=[...Array(70)].map(()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,s:Math.random()+.5}))}
+function lift(){if(state==='play')santa.vy=-6.2}
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&state==='play'){e.preventDefault();lift()}});
+cv.addEventListener('pointerdown',lift);
+function start(){reset();state='play';document.getElementById('start').classList.add('hide');document.getElementById('over').classList.add('hide')}
+document.getElementById('play').onclick=start;document.getElementById('again').onclick=start;
+function spawn(){const h=60+Math.random()*Math.min(110,H*.3);trees.push({x:W+40,w:h*.6,h});const y=H*.2+Math.random()*(H*.5);items.push({x:W+40+Math.random()*180,y,type:Math.random()<.8?'gift':'star',c:['#e53946','#3ea8ff','#ffd25a','#5ed38a'][Math.random()*4|0]})}
+function die(){state='over';const s=Math.floor(score);if(s>best){best=s;try{localStorage.setItem('ssr_best',best)}catch(e){}}document.getElementById('result').textContent=`Score ${s} · Gifts ${gifts} · Best ${best}`;document.getElementById('over').classList.remove('hide');drawGreetingCard()}
+function hit(ax,ay,aw,ah,bx,by,bw,bh){return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by}
+function update(){t++;speed=3.2+Math.min(4,t/900);score+=speed*.05;santa.vy+=.28;santa.y+=santa.vy;
+if(--spawnT<=0){spawn();spawnT=Math.max(55,110-t/40)}if(--cloudT<=0){clouds.push({x:W+60,y:H*.12+Math.random()*H*.45,r:26+Math.random()*14});cloudT=170+Math.random()*120}
+trees.forEach(o=>o.x-=speed);items.forEach(o=>o.x-=speed);clouds.forEach(o=>o.x-=speed*1.2);trees=trees.filter(o=>o.x>-80);items=items.filter(o=>o.x>-30);clouds=clouds.filter(o=>o.x>-90);
+snow.forEach(s=>{s.y+=s.s;s.x-=speed*.4;if(s.y>H){s.y=-5;s.x=Math.random()*W}if(s.x<0)s.x=W});
+const sb={x:santa.x-34,y:santa.y-16,w:68,h:34};items=items.filter(o=>{if(hit(sb.x,sb.y,sb.w,sb.h,o.x-12,o.y-12,24,24)){if(o.type==='gift'){gifts++;score+=10}else score+=25;return false}return true});
+if(santa.y<10||santa.y>H-50)return die();for(const o of trees)if(hit(sb.x,sb.y,sb.w,sb.h,o.x-o.w/2+6,H-40-o.h+10,o.w-12,o.h-10))return die();for(const o of clouds)if(Math.hypot(santa.x-o.x,santa.y-o.y)<o.r+22)return die()}
+function gold(){return '#ffd25a'}
+function drawSanta(){const {x,y}=santa;ctx.save();ctx.translate(x,y);ctx.rotate(Math.max(-.4,Math.min(.5,santa.vy*.05)));
+ctx.fillStyle='#8b5a2b';ctx.fillRect(34,-2,22,10);ctx.fillRect(52,-10,10,10);ctx.strokeStyle='#d9b27c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(58,-10);ctx.lineTo(54,-20);ctx.moveTo(61,-10);ctx.lineTo(64,-20);ctx.stroke();ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.arc(63,-4,2.5,0,7);ctx.fill();
+ctx.strokeStyle=gold();ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(34,4);ctx.lineTo(8,6);ctx.stroke();ctx.fillStyle='#c8202f';ctx.beginPath();ctx.moveTo(-34,-6);ctx.lineTo(6,-6);ctx.quadraticCurveTo(10,14,-8,16);ctx.lineTo(-30,16);ctx.quadraticCurveTo(-38,6,-34,-6);ctx.fill();
+ctx.strokeStyle=gold();ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-38,24);ctx.lineTo(14,24);ctx.quadraticCurveTo(24,24,22,14);ctx.moveTo(-24,16);ctx.lineTo(-24,24);ctx.moveTo(0,16);ctx.lineTo(0,24);ctx.stroke();
+ctx.fillStyle='#7a4a2a';ctx.beginPath();ctx.arc(-24,-10,11,0,7);ctx.fill();ctx.fillStyle='#e53946';ctx.beginPath();ctx.arc(-6,-10,10,Math.PI,0);ctx.fill();ctx.fillStyle='#ffd7b0';ctx.beginPath();ctx.arc(-6,-14,6,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6,-9,6,0,Math.PI);ctx.fill();ctx.fillStyle='#e53946';ctx.beginPath();ctx.moveTo(-12,-18);ctx.lineTo(-6,-32);ctx.lineTo(0,-18);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-6,-32,3,0,7);ctx.fill();ctx.fillRect(-13,-19,14,4);ctx.restore()}
+function drawTree(o){const b=H-40,x=o.x;ctx.fillStyle='#5a3a1e';ctx.fillRect(x-5,b-8,10,10);for(let i=0;i<3;i++){const w=o.w*(1-i*.22),top=b-o.h*(i+1)/3-4,bot=b-o.h*i/3*.85-6;ctx.fillStyle=i%2?'#1b8049':'#14663a';ctx.beginPath();ctx.moveTo(x-w/2,bot);ctx.lineTo(x,top-10);ctx.lineTo(x+w/2,bot);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-w/2,bot-3,w,3)}ctx.fillStyle=gold();ctx.beginPath();ctx.arc(x,b-o.h-6,5,0,7);ctx.fill();const lights=['#ff4d4d','#ffd25a','#5ec8ff'];for(let i=0;i<5;i++){ctx.fillStyle=lights[(i+(t>>4))%3];ctx.beginPath();ctx.arc(x+(i-2)*o.w*.13,b-o.h*(.2+i*.14),3,0,7);ctx.fill()}}
+function drawItem(o){const bob=Math.sin((t+o.x)*.08)*3;if(o.type==='star'){ctx.fillStyle=gold();ctx.beginPath();for(let i=0;i<10;i++){const r=i%2?6:13,a=i*Math.PI/5-Math.PI/2;ctx.lineTo(o.x+Math.cos(a)*r,o.y+bob+Math.sin(a)*r)}ctx.fill()}else{ctx.fillStyle=o.c;ctx.fillRect(o.x-11,o.y+bob-11,22,22);ctx.fillStyle='#fff';ctx.fillRect(o.x-2,o.y+bob-11,4,22);ctx.fillRect(o.x-11,o.y+bob-2,22,4)}}
+function drawCloud(o){ctx.fillStyle='#55657f';[[0,0,1],[-o.r*.8,6,.7],[o.r*.8,6,.7]].forEach(([dx,dy,k])=>{ctx.beginPath();ctx.arc(o.x+dx,o.y+dy,o.r*k,0,7);ctx.fill()});ctx.strokeStyle='#ffd25a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(o.x-4,o.y+o.r*.8);ctx.lineTo(o.x+2,o.y+o.r*.8+8);ctx.lineTo(o.x-2,o.y+o.r*.8+8);ctx.lineTo(o.x+4,o.y+o.r*.8+18);ctx.stroke()}
+function draw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1d3a');g.addColorStop(1,'#1d3d6e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';stars.forEach(s=>{ctx.globalAlpha=.5+.5*Math.sin(t*.03+s.x*20);ctx.fillRect(s.x*W,s.y*H,s.r,s.r)});ctx.globalAlpha=1;ctx.fillStyle='#fdf6c8';ctx.beginPath();ctx.arc(W*.85,H*.16,26,0,7);ctx.fill();ctx.fillStyle='#0b1d3a';ctx.beginPath();ctx.arc(W*.85+10,H*.16-4,22,0,7);ctx.fill();ctx.fillStyle='#eaf4ff';ctx.fillRect(0,H-40,W,40);ctx.fillStyle='#cfe3f7';ctx.fillRect(0,H-40,W,4);clouds.forEach(drawCloud);trees.forEach(drawTree);items.forEach(drawItem);if(santa)drawSanta();ctx.fillStyle='#fff';snow&&snow.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()});if(state!=='menu'){ctx.fillStyle='#fff';ctx.font='bold 18px Trebuchet MS';ctx.textAlign='left';ctx.fillText('Score '+Math.floor(score),14,28);ctx.fillText('Gifts '+gifts,14,52);ctx.textAlign='right';ctx.fillText('Best '+best,W-14,28)}}
+
+/* Creates a downloadable Christmas card in the browser. */
+function wrapText(c,text,x,y,max,lineHeight){let line='';for(const word of text.split(/\s+/)){const test=line?line+' '+word:word;if(c.measureText(test).width>max&&line){c.fillText(line,x,y);line=word;y+=lineHeight}else line=test}if(line)c.fillText(line,x,y)}
+function drawGreetingCard(){const c=document.getElementById('cardCanvas').getContext('2d'),sender=document.getElementById('senderName').value.trim()||'Your friend',friend=document.getElementById('friendName').value.trim(),message=document.getElementById('greeting').value.trim()||'Wishing you a magical Christmas!';const grad=c.createLinearGradient(0,0,900,600);grad.addColorStop(0,'#09264a');grad.addColorStop(.55,'#174b68');grad.addColorStop(1,'#9b2939');c.fillStyle=grad;c.fillRect(0,0,900,600);
+c.fillStyle='#fff';for(let i=0;i<130;i++){c.globalAlpha=.35+(i%5)*.12;c.beginPath();c.arc((i*137)%900,(i*79)%570,(i%3)+1,0,7);c.fill()}c.globalAlpha=1;
+c.fillStyle='#ffd25a';c.font='bold 58px Georgia';c.textAlign='center';c.fillText('Merry Christmas!',450,100);c.fillStyle='#fff';c.font='bold 26px Trebuchet MS';c.fillText(friend?`Dear ${friend},`:'A special Christmas wish for you',450,155);
+c.fillStyle='#176b43';for(let i=0;i<3;i++){c.beginPath();c.moveTo(450,195+i*65);c.lineTo(340-i*24,330+i*65);c.lineTo(560+i*24,330+i*65);c.closePath();c.fill()}c.fillStyle='#ffd25a';c.beginPath();c.arc(450,190,15,0,7);c.fill();const colors=['#e83d55','#ffd25a','#6ed6ff','#fff'];for(let i=0;i<16;i++){c.fillStyle=colors[i%4];c.beginPath();c.arc(380+(i*47)%140,250+(i*31)%150,7,0,7);c.fill()}
+c.fillStyle='#fff';c.font='23px Trebuchet MS';wrapText(c,message,450,455,760,32);c.fillStyle='#ffd25a';c.font='bold 22px Trebuchet MS';c.fillText(`From ${sender} · Score ${Math.floor(score)} · Gifts ${gifts}`,450,555)}
+['senderName','friendName','greeting'].forEach(id=>document.getElementById(id).addEventListener('input',drawGreetingCard));
+document.getElementById('makeCard').onclick=drawGreetingCard;
+document.getElementById('downloadCard').onclick=()=>{drawGreetingCard();const a=document.createElement('a');a.download='my-christmas-card.png';a.href=document.getElementById('cardCanvas').toDataURL('image/png');a.click()};
+function invitation(){const u=new URL(location.href);u.search='';u.searchParams.set('from',document.getElementById('senderName').value.trim()||'Santa');u.searchParams.set('score',Math.floor(score));return u.toString()}
+document.getElementById('shareCard').onclick=async()=>{drawGreetingCard();const link=invitation(),sender=document.getElementById('senderName').value.trim()||'Your friend',friend=document.getElementById('friendName').value.trim(),message=`🎄 Merry Christmas${friend?' '+friend:''}! ${sender} sent you a Christmas greeting and challenges you to beat a score of ${Math.floor(score)} in Santa Sleigh Rush. Play here: ${link}`;try{if(navigator.share){const blob=await new Promise(r=>document.getElementById('cardCanvas').toBlob(r,'image/png'));if(blob&&navigator.canShare&&navigator.canShare({files:[new File([blob],'christmas-card.png',{type:'image/png'})]})){await navigator.share({title:'Merry Christmas!',text:message,files:[new File([blob],'christmas-card.png',{type:'image/png'})]});return}await navigator.share({title:'Merry Christmas!',text:message,url:link});return}}catch(e){if(e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener')};
+reset();(function loop(){if(state==='play')update();else if(state==='menu'){t++;santa.y=H*.4+Math.sin(t*.05)*14}draw();requestAnimationFrame(loop)})();
+</script></body></html>
