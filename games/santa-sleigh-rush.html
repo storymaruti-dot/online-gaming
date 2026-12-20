@@ -173,10 +173,91 @@ textarea{
 }
 
 #cardPreview{
-  width:min(100%,390px);
+  width:min(100%,440px);
+  margin:5px auto;
   border:2px solid var(--gold);
-  border-radius:9px;
+  border-radius:14px;
   background:#102b4c;
+  overflow:hidden;
+  box-shadow:0 8px 30px rgba(0,0,0,.35);
+}
+
+#cardCanvas{
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+#over{
+  gap:12px;
+  padding:16px;
+}
+
+#over h2{
+  font-size:clamp(19px,4vw,25px);
+}
+
+#over .row{
+  width:100%;
+  max-width:520px;
+}
+
+#over .field{
+  flex:1 1 180px;
+  min-width:0;
+}
+
+#over input,
+#over textarea{
+  width:100%;
+}
+
+.card-actions button{
+  flex:1 1 150px;
+  max-width:220px;
+}
+
+@media(max-width:520px){
+  #over{
+    justify-content:flex-start;
+    padding:12px 9px;
+    gap:10px;
+  }
+
+  #over .row{
+    flex-direction:column;
+    align-items:stretch;
+    gap:9px;
+  }
+
+  #over .field{
+    width:100%;
+  }
+
+  #over input,
+  #over textarea{
+    min-height:43px;
+    font-size:14px;
+  }
+
+  #over textarea{
+    min-height:70px;
+  }
+
+  #cardPreview{
+    width:100%;
+    max-width:420px;
+  }
+
+  #over .card-actions{
+    flex-direction:column;
+    align-items:center;
+  }
+
+  #over .card-actions button{
+    width:100%;
+    max-width:320px;
+  }
 }
 
 #cardCanvas{
@@ -285,9 +366,6 @@ footer{
 
 <div id="challenge"></div>
 
-<div class="ad">Advertisement space</div>
-
-
 <div id="stage">
 
 <canvas id="c"></canvas>
@@ -327,18 +405,12 @@ footer{
     <canvas id="cardCanvas" width="900" height="600"></canvas>
   </div>
 
-  <div class="row">
-    <button id="makeCard">Update card</button>
-    <button class="secondary" id="downloadCard">Download PNG</button>
-  </div>
+ <div class="row card-actions">
+  <button id="shareCard">🎄 Share Christmas Card</button>
+  <button class="secondary" id="again">🔄 Play Again</button>
+</div>
 
-  <div class="row">
-    <button id="shareCard">Share card & invite</button>
-    <button class="secondary" id="again">Play again</button>
-  </div>
-
-  <p class="note">Your friend receives a greeting and a link to play. Scores are stored locally and are not verified.</p>
-
+<p class="note">Spread Christmas happiness with your loved ones! ❤️</p>
 </div>
 </div>
 
@@ -960,60 +1032,54 @@ document.getElementById('downloadCard').onclick=()=>{
   a.click();
 };
 
-function invitation(){
-  const u=new URL(location.href);
-
-  u.search='';
-
-  u.searchParams.set(
-    'from',
-    document.getElementById('senderName').value.trim()||'Santa'
-  );
-
-  u.searchParams.set('score',Math.floor(score));
-
-  return u.toString();
-}
-
 document.getElementById('shareCard').onclick=async()=>{
   drawGreetingCard();
 
-  const link=invitation();
+  const sender =
+    document.getElementById('senderName').value.trim() || 'Your friend';
 
-  const sender=document.getElementById('senderName').value.trim()||'Your friend';
-  const friend=document.getElementById('friendName').value.trim();
+  const friend =
+    document.getElementById('friendName').value.trim();
 
-  const message=
-  `🎄 Merry Christmas${friend?' '+friend:''}! ${sender} sent you a Christmas greeting and challenges you to beat a score of ${Math.floor(score)} in Santa Sleigh Rush. Play here: ${link}`;
+  const greeting =
+    document.getElementById('greeting').value.trim() ||
+    'Wishing you a magical Christmas!';
+
+  const message =
+    `🎄 Merry Christmas${friend ? ' '+friend : ''}! ${sender} sends you warm Christmas wishes. ❤️\n\n${greeting}`;
 
   try{
-    if(navigator.share){
-      const blob=await new Promise(r=>{
-        document.getElementById('cardCanvas').toBlob(r,'image/png');
-      });
+    const blob = await new Promise(resolve=>{
+      document.getElementById('cardCanvas').toBlob(
+        resolve,
+        'image/png'
+      );
+    });
 
-      if(blob&&navigator.canShare&&navigator.canShare({
-        files:[new File([blob],'christmas-card.png',{type:'image/png'})]
-      })){
+    if(blob && navigator.share){
+      const file = new File(
+        [blob],
+        'christmas-card.png',
+        {type:'image/png'}
+      );
+
+      if(navigator.canShare && navigator.canShare({files:[file]})){
         await navigator.share({
           title:'Merry Christmas!',
           text:message,
-          files:[new File([blob],'christmas-card.png',{type:'image/png'})]
+          files:[file]
         });
-
         return;
       }
 
       await navigator.share({
         title:'Merry Christmas!',
-        text:message,
-        url:link
+        text:message
       });
-
       return;
     }
   }catch(e){
-    if(e.name==='AbortError')return;
+    if(e.name==='AbortError') return;
   }
 
   window.open(
@@ -1022,7 +1088,6 @@ document.getElementById('shareCard').onclick=async()=>{
     'noopener'
   );
 };
-
 /* START GAME */
 
 reset();
