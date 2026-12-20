@@ -353,6 +353,170 @@ footer{
     font-size:27px;
   }
 }
+  
+/* ===== CHRISTMAS GAME OVER SECTION ===== */
+
+#over.game-over-section {
+  position: relative;
+  inset: auto;
+  width: min(100% - 24px, 760px);
+  margin: 24px auto;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 210, 90, 0.35);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at top, rgba(40, 91, 145, 0.8), transparent 55%),
+    linear-gradient(145deg, #10294b, #07152b 75%);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  text-align: center;
+}
+
+#over.game-over-section.hide {
+  display: none;
+}
+
+#over .gameover-header {
+  width: 100%;
+}
+
+#over .gameover-icon {
+  font-size: 42px;
+  margin-bottom: 6px;
+}
+
+#over .gameover-header h1 {
+  margin: 0 0 8px;
+  color: #ffd66b;
+  font-size: clamp(27px, 5vw, 38px);
+}
+
+#over #result {
+  margin: 0;
+  color: #e8f2ff;
+  font-size: 16px;
+}
+
+#over .christmas-card-heading h2 {
+  margin: 0 0 5px;
+  color: #ffd66b;
+  font-size: clamp(20px, 4vw, 26px);
+}
+
+#over .christmas-card-heading p {
+  margin: 0;
+  color: #d5e4f7;
+  font-size: 14px;
+}
+
+#over .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+#over .field {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #fff;
+  text-align: left;
+  font-size: 14px;
+}
+
+#over input,
+#over textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 12px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  background: #fff;
+  color: #14243a;
+  font: inherit;
+  font-size: 15px;
+}
+
+#over textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+#over #cardPreview {
+  width: 100%;
+  overflow: hidden;
+  border: 2px solid #d9b65e;
+  border-radius: 14px;
+  background: #07152b;
+  box-shadow: 0 8px 25px rgba(0,0,0,.3);
+}
+
+#over #cardCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#over .card-actions {
+  justify-content: center;
+}
+
+#over .card-actions button {
+  flex: 1 1 200px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #e9bd54, #ffdf87);
+  color: #17243a;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#over .card-actions button.secondary {
+  background: #e9eef6;
+  color: #17243a;
+}
+
+#over .note {
+  margin: 0;
+  color: #d5e4f7;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  #over.game-over-section {
+    width: calc(100% - 16px);
+    margin: 16px auto;
+    padding: 20px 12px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  #over .row {
+    flex-direction: column;
+  }
+
+  #over .field {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  #over .card-actions button {
+    flex-basis: 100%;
+  }
+}
+
 </style>
 </head>
 
@@ -376,28 +540,35 @@ footer{
   <button id="play">Play Now 🎮</button>
   <p class="note">Play, create a Christmas card and challenge your friends!</p>
 </div>
+</div>
+ 
+<section id="over" class="game-over-section hide">
 
-<div class="panel hide" id="over">
+  <div class="gameover-header">
+    <div class="gameover-icon">🎅</div>
+    <h1>Game Over!</h1>
+    <p id="result"></p>
+  </div>
 
-  <h1>Game over!</h1>
-  <p id="result"></p>
-
-  <h2 style="color:#ffd25a">🎁 Create your Christmas card</h2>
+  <div class="christmas-card-heading">
+    <h2>🎄 Create Your Christmas Card</h2>
+    <p>Share a little Christmas happiness!</p>
+  </div>
 
   <div class="row">
     <label class="field">
       Your name
-      <input id="senderName" maxlength="24" placeholder="Your name">
+      <input id="senderName" maxlength="24" placeholder="Enter your name">
     </label>
 
     <label class="field">
       Friend's name
-      <input id="friendName" maxlength="24" placeholder="Friend's name">
+      <input id="friendName" maxlength="24" placeholder="Enter friend's name">
     </label>
   </div>
 
-  <label class="field">
-    Your message
+  <label class="field greeting-field">
+    Your Christmas message
     <textarea id="greeting">Wishing you a magical Christmas filled with happiness, love and beautiful surprises!</textarea>
   </label>
 
@@ -405,16 +576,15 @@ footer{
     <canvas id="cardCanvas" width="900" height="600"></canvas>
   </div>
 
- <div class="row card-actions">
-  <button id="shareCard">🎄 Share Christmas Card</button>
-  <button class="secondary" id="again">🔄 Play Again</button>
-</div>
+  <div class="row card-actions">
+    <button id="shareCard">🎄 Share Christmas Card</button>
+    <button class="secondary" id="again">🔄 Play Again</button>
+  </div>
 
-<p class="note">Spread Christmas happiness with your loved ones! ❤️</p>
-</div>
-</div>
+  <p class="note">Made with Christmas magic ❤️</p>
 
-
+</section>
+ 
 <div class="ad" style="width:100%; min-height:250px; border:0; opacity:1; margin:10px 0;">
   <div style="width:300px; height:250px; margin:auto;">
     <script>
@@ -582,9 +752,18 @@ function die(){
   document.getElementById('result').textContent=
   `Score ${s} · Gifts ${gifts} · Best ${best}`;
 
-  document.getElementById('over').classList.remove('hide');
+  const gameOverSection = document.getElementById('over');
+
+  gameOverSection.classList.remove('hide');
 
   drawGreetingCard();
+
+  setTimeout(() => {
+    gameOverSection.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }, 150);
 }
 
 function hit(ax,ay,aw,ah,bx,by,bw,bh){
