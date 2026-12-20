@@ -517,6 +517,103 @@ footer{
   }
 }
 
+/* ===== PREMIUM CHRISTMAS POLISH ===== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, #193d67 0%, transparent 48%),
+    linear-gradient(180deg, #07152c 0%, #0b1d3a 55%, #061226 100%);
+}
+
+#wrap {
+  position: relative;
+}
+
+.brand {
+  padding: 18px 5px 10px;
+  text-shadow: 0 0 18px rgba(255,210,90,.3);
+}
+
+.brand small {
+  margin-top: 5px;
+  opacity: .85;
+}
+
+#stage {
+  border: 1px solid rgba(255,210,90,.35);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 4px rgba(255,255,255,.025),
+    0 15px 45px rgba(0,0,0,.4),
+    0 0 30px rgba(38,112,180,.15);
+}
+
+.panel {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(38,85,135,.65), transparent 55%),
+    rgba(5,15,34,.93);
+  backdrop-filter: blur(8px);
+}
+
+button {
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,.25);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 8px 22px rgba(255,210,90,.2);
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+.ad {
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+}
+
+#over.game-over-section {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    0 15px 45px rgba(0,0,0,.4),
+    0 0 35px rgba(255,210,90,.08);
+}
+
+#over .gameover-icon {
+  filter: drop-shadow(0 0 12px rgba(255,210,90,.5));
+  animation: santaGlow 2.5s ease-in-out infinite alternate;
+}
+
+#over .card-actions button:first-child {
+  box-shadow: 0 5px 20px rgba(233,189,84,.25);
+}
+
+#cardPreview {
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+
+@keyframes santaGlow {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 </style>
 </head>
 
