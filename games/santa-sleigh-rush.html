@@ -1020,7 +1020,8 @@ function drawGreetingCard(){
 });
 
 
-document.getElementById('shareCard').onclick=async()=>{
+
+document.getElementById('shareCard').onclick = async () => {
   drawGreetingCard();
 
   const sender =
@@ -1029,12 +1030,65 @@ document.getElementById('shareCard').onclick=async()=>{
   const friend =
     document.getElementById('friendName').value.trim();
 
-  const greeting =
-    document.getElementById('greeting').value.trim() ||
-    'Wishing you a magical Christmas!';
+  // Clean game URL without old query parameters
+  const gameUrl = new URL(window.location.href);
+  gameUrl.search = '';
+  gameUrl.hash = '';
 
   const message =
-    `🎄 Merry Christmas${friend ? ' '+friend : ''}! ${sender} sends you warm Christmas wishes. ❤️\n\n${greeting}`;
+    `🎄 A Christmas greeting from ${sender}${friend ? ' to ' + friend : ''}! ❤️\n\n` +
+    `Play Santa Sleigh Rush:\n${gameUrl.toString()}`;
+
+  try {
+    const blob = await new Promise(resolve => {
+      document.getElementById('cardCanvas').toBlob(
+        resolve,
+        'image/png'
+      );
+    });
+
+    if (!blob) throw new Error('Card image could not be created');
+
+    const file = new File(
+      [blob],
+      'christmas-card.png',
+      { type: 'image/png' }
+    );
+
+    if (navigator.share) {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Merry Christmas!',
+          text: message,
+          files: [file]
+        });
+        return;
+      }
+
+      await navigator.share({
+        title: 'Merry Christmas!',
+        text: message
+      });
+      return;
+    }
+
+    window.open(
+      'https://wa.me/?text=' + encodeURIComponent(message),
+      '_blank',
+      'noopener'
+    );
+
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+
+    window.open(
+      'https://wa.me/?text=' + encodeURIComponent(message),
+      '_blank',
+      'noopener'
+    );
+  }
+};
+
 
   try{
     const blob = await new Promise(resolve=>{
