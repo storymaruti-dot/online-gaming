@@ -1019,18 +1019,6 @@ function drawGreetingCard(){
   document.getElementById(id).addEventListener('input',drawGreetingCard);
 });
 
-document.getElementById('makeCard').onclick=drawGreetingCard;
-
-document.getElementById('downloadCard').onclick=()=>{
-  drawGreetingCard();
-
-  const a=document.createElement('a');
-
-  a.download='my-christmas-card.png';
-  a.href=document.getElementById('cardCanvas').toDataURL('image/png');
-
-  a.click();
-};
 
 document.getElementById('shareCard').onclick=async()=>{
   drawGreetingCard();
