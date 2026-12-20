@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Gaming Blog - Tips, Guides & Free Games | Online Gaming</title>
+  <meta name="description" content="Explore gaming tips, beginner guides, puzzle strategies and browser game tutorials on Online Gaming. Discover ways to improve your gameplay.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://online-gaming.storymaruti.workers.dev/blog/">
+
+  <meta property="og:title" content="Gaming Blog | Online Gaming">
+  <meta property="og:description" content="Gaming tips, guides and strategies for browser game players.">
+  <meta property="og:type" content="website">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080d20;
+      color: #f4f6ff;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .header {
+      background: #111943;
+      border-bottom: 1px solid #29365f;
+      padding: 18px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .brand { font-size: 21px; font-weight: 800; color: #fff; }
+    .brand span { color: #ffd52e; }
+    nav { display: flex; gap: 22px; flex-wrap: wrap; }
+    nav a { color: #c5cce5; font-size: 14px; }
+    nav a:hover { color: #ffd52e; }
+    .hero {
+      text-align: center;
+      padding: 75px 20px 55px;
+      background: radial-gradient(ellipse at top, #263c78, #080d20 70%);
+    }
+    .tag {
+      color: #ffd52e;
+      font-size: 12px;
+      letter-spacing: 3px;
+      font-weight: bold;
+    }
+    h1 { font-size: clamp(32px, 6vw, 52px); margin: 15px 0; }
+    .hero p { max-width: 650px; margin: auto; color: #b8c2df; }
+    .container { max-width: 1100px; margin: auto; padding: 45px 20px; }
+    .section-title { font-size: 27px; margin-bottom: 8px; }
+    .section-desc { color: #aeb8d2; margin-bottom: 28px; }
+    .categories { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+    .categories a {
+      background: #17244b;
+      border: 1px solid #344675;
+      border-radius: 30px;
+      padding: 9px 17px;
+      font-size: 13px;
+    }
+    .categories a:hover { background: #263c78; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .card {
+      background: #111943;
+      border: 1px solid #29365f;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: transform .2s;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .art {
+      min-height: 155px;
+      display: grid;
+      place-items: center;
+      font-size: 55px;
+      background: linear-gradient(135deg, #263c78, #171b45);
+    }
+    .content { padding: 20px; }
+    .category {
+      color: #ffd52e;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    h2 { font-size: 19px; line-height: 1.4; margin: 10px 0; }
+    .content p { color: #aeb8d2; font-size: 14px; }
+    .read { display: inline-block; color: #ffd52e; margin-top: 16px; font-size: 14px; }
+    .notice {
+      margin-top: 30px;
+      background: #111943;
+      border: 1px solid #29365f;
+      padding: 22px;
+      border-radius: 12px;
+      color: #b8c2df;
+    }
+    footer {
+      text-align: center;
+      padding: 30px 15px;
+      border-top: 1px solid #29365f;
+      color: #9ca8c8;
+      font-size: 13px;
+    }
+    @media(max-width: 750px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .header { justify-content: center; }
+    }
+    @media(max-width: 500px) {
+      .grid { grid-template-columns: 1fr; }
+      nav { justify-content: center; gap: 14px; }
+      .hero { padding: 55px 18px 40px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <a class="brand" href="/">🎮 ONLINE <span>GAMING</span></a>
+    <nav aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/#games">Games</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="tag">ONLINE GAMING BLOG</span>
+      <h1>Gaming Tips, Guides & Strategies</h1>
+      <p>
+        Discover helpful gaming guides, puzzle strategies,
+        browser game tutorials and tips to improve your gameplay.
+      </p>
+    </section>
+
+    <section class="container">
+      <h2 class="section-title">Explore Gaming Articles</h2>
+      <p class="section-desc">
+        Guides and useful resources for online game players.
+      </p>
+
+      <div class="categories">
+        <a href="#guides">Gaming Guides</a>
+        <a href="#puzzles">Puzzle Tips</a>
+        <a href="#browser-games">Browser Games</a>
+        <a href="#tips">Gaming Tips</a>
+      </div>
+
+      <div class="grid">
+        <article class="card" id="browser-games">
+          <div class="art">🎮</div>
+          <div class="content">
+            <span class="category">Browser Games</span>
+            <h2>Best Free Browser Games to Play Online</h2>
+            <p>Discover different types of browser games you can enjoy without downloading software.</p>
+            <span class="read">Article coming soon</span>
+          </div>
+        </article>
+
+        <article class="card" id="puzzles">
+          <div class="art">🧩</div>
+          <div class="content">
+            <span class="category">Puzzle Tips</span>
+            <h2>2048 Tips and Strategies for Beginners</h2>
+            <p>Learn the basic strategies that can help you plan moves and improve your 2048 gameplay.</p>
+            <span class="read">Article coming soon</span>
+          </div>
+        </article>
+
+        <article class="card" id="guides">
+          <div class="art">🏆</div>
+          <div class="content">
+            <span class="category">Game Guides</span>
+            <h2>How to Improve Your Online Gaming Skills</h2>
+            <p>Explore practical ways to practise, learn game controls and improve your performance.</p>
+            <span class="read">Article coming soon</span>
+          </div>
+        </article>
+
+        <article class="card" id="tips">
+          <div class="art">🚗</div>
+          <div class="content">
+            <span class="category">Racing Tips</span>
+            <h2>Beginner Tips for Online Racing Games</h2>
+            <p>Understand basic racing controls, timing and obstacle avoidance.</p>
+            <span class="read">Article coming soon</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="art">🎄</div>
+          <div class="content">
+            <span class="category">Arcade Guides</span>
+            <h2>Santa Sleigh Rush: Game Guide for Beginners</h2>
+            <p>Learn about the controls, gifts, obstacles and gameplay in Santa Sleigh Rush.</p>
+            <span class="read">Article coming soon</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="art">🧠</div>
+          <div class="content">
+            <span class="category">Educational Games</span>
+            <h2>How Educational Games Make Learning Fun</h2>
+            <p>Explore how quiz games and interactive challenges can support learning.</p>
+            <span class="read">Article coming soon</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="notice">
+        <strong>More gaming guides are on the way!</strong>
+        <p>We are preparing original tutorials, helpful tips and detailed game guides for our readers.</p>
+        <p><a class="read" href="/">Explore free online games →</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Online Gaming. All rights reserved.</p>
+    <p><a href="/">Home</a> · <a href="/about.html">About</a> · <a href="/privacy.html">Privacy Policy</a></p>
+  </footer>
+</body>
+</html>
