@@ -33,8 +33,70 @@
       <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="controller">🎮</div><span class="float f1">✦</span><span class="float f2">★</span><span class="float f3">◆</span><span class="float f4">●</span></div>
     </section>
 
-    <!-- ADSTERRA SLOT: Keep your existing Adsterra code here. Replace this placeholder only with the exact code supplied by your Adsterra dashboard. -->
-    <section class="ad-slot" aria-label="Advertisement"><span>ADVERTISEMENT</span><small>Ad space</small></section>
+   
+<!-- RESPONSIVE ADSTERRA AD -->
+<section class="ad-slot" aria-label="Advertisement">
+  <div id="responsive-ad-container"></div>
+</section>
+
+<style>
+.ad-slot {
+  width: 100%;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#responsive-ad-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .ad-slot {
+    min-height: 70px;
+  }
+}
+</style>
+
+<script>
+(function () {
+  var isMobile = window.matchMedia("(max-width: 767px)").matches;
+
+  var adConfig = isMobile
+    ? {
+        key: "718353505058f3dfa3d004ace1704c27",
+        width: 320,
+        height: 50
+      }
+    : {
+        key: "f8da22668cb150cd141f996808767728",
+        width: 728,
+        height: 90
+      };
+
+  window.atOptions = {
+    key: adConfig.key,
+    format: "iframe",
+    height: adConfig.height,
+    width: adConfig.width,
+    params: {}
+  };
+
+  var adScript = document.createElement("script");
+  adScript.setAttribute("data-cfasync", "false");
+  adScript.src = "https://bauval.org/22/" + adConfig.key;
+
+  document.getElementById("responsive-ad-container")
+    .appendChild(adScript);
+})();
+</script>
 
     <section class="game-section" id="games">
       <div class="section-heading"><div><span class="section-symbol">✦</span><h2>Our Games</h2></div><span class="section-line"></span><a href="#games" class="text-link">Explore games <span>→</span></a></div>
