@@ -1211,89 +1211,322 @@ function wrapText(c,text,x,y,max,lineHeight){
   if(line)c.fillText(line,x,y);
 }
 
+
 function drawGreetingCard(){
-  const c=document.getElementById('cardCanvas').getContext('2d');
+  const canvas = document.getElementById('cardCanvas');
+  const c = canvas.getContext('2d');
 
-  const sender=document.getElementById('senderName').value.trim()||'Your friend';
-  const friend=document.getElementById('friendName').value.trim();
+  const sender = document.getElementById('senderName').value.trim() || 'Your friend';
+  const friend = document.getElementById('friendName').value.trim();
+  const message = document.getElementById('greeting').value.trim() ||
+    'Wishing you a magical Christmas!';
 
-  const message=document.getElementById('greeting').value.trim()||
-  'Wishing you a magical Christmas!';
+  const W = 900, H = 600;
 
-  const grad=c.createLinearGradient(0,0,900,600);
+  c.clearRect(0, 0, W, H);
+  c.textAlign = 'center';
+  c.globalAlpha = 1;
 
-  grad.addColorStop(0,'#09264a');
-  grad.addColorStop(.55,'#174b68');
-  grad.addColorStop(1,'#9b2939');
+  // NIGHT SKY
+  const sky = c.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#06142e');
+  sky.addColorStop(.55, '#123b60');
+  sky.addColorStop(1, '#356b83');
+  c.fillStyle = sky;
+  c.fillRect(0, 0, W, H);
 
-  c.fillStyle=grad;
-  c.fillRect(0,0,900,600);
+  // AURORA GLOW
+  const aurora = c.createRadialGradient(450, 100, 10, 450, 100, 420);
+  aurora.addColorStop(0, 'rgba(60,190,170,.28)');
+  aurora.addColorStop(1, 'rgba(20,70,120,0)');
+  c.fillStyle = aurora;
+  c.fillRect(0, 0, W, 360);
 
-  c.fillStyle='#fff';
-
-  for(let i=0;i<130;i++){
-    c.globalAlpha=.35+(i%5)*.12;
-    c.beginPath();
-    c.arc((i*137)%900,(i*79)%570,(i%3)+1,0,7);
-    c.fill();
-  }
-
-  c.globalAlpha=1;
-
-  c.fillStyle='#ffd25a';
-  c.font='bold 58px Georgia';
-  c.textAlign='center';
-  c.fillText('Merry Christmas!',450,100);
-
-  c.fillStyle='#fff';
-  c.font='bold 26px Trebuchet MS';
-
-  c.fillText(
-    friend?`Dear ${friend},`:'A special Christmas wish for you',
-    450,155
-  );
-
-  c.fillStyle='#176b43';
-
-  for(let i=0;i<3;i++){
-    c.beginPath();
-    c.moveTo(450,195+i*65);
-    c.lineTo(340-i*24,330+i*65);
-    c.lineTo(560+i*24,330+i*65);
-    c.closePath();
-    c.fill();
-  }
-
-  c.fillStyle='#ffd25a';
+  // MOON
+  c.fillStyle = '#fff0bd';
+  c.shadowColor = '#ffe7a0';
+  c.shadowBlur = 30;
   c.beginPath();
-  c.arc(450,190,15,0,7);
+  c.arc(745, 105, 43, 0, Math.PI * 2);
+  c.fill();
+  c.shadowBlur = 0;
+
+  // STARS
+  for(let i = 0; i < 90; i++){
+    const x = (i * 137 + 23) % W;
+    const y = (i * 71 + 18) % 340;
+    const r = (i % 3) + 1;
+
+    c.fillStyle = i % 4 === 0 ? '#ffd978' : '#ffffff';
+    c.globalAlpha = .45 + (i % 5) * .1;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+
+  // DISTANT MOUNTAINS
+  c.fillStyle = '#173b5a';
+  c.beginPath();
+  c.moveTo(0, 365);
+  c.lineTo(130, 220);
+  c.lineTo(260, 365);
+  c.lineTo(410, 235);
+  c.lineTo(580, 365);
+  c.lineTo(730, 245);
+  c.lineTo(900, 365);
+  c.closePath();
   c.fill();
 
-  const colors=['#e83d55','#ffd25a','#6ed6ff','#fff'];
-
-  for(let i=0;i<16;i++){
-    c.fillStyle=colors[i%4];
+  // SNOW ON MOUNTAINS
+  c.fillStyle = '#dceefa';
+  [[130,220],[410,235],[730,245]].forEach(([x,y]) => {
     c.beginPath();
-    c.arc(380+(i*47)%140,250+(i*31)%150,7,0,7);
+    c.moveTo(x,y);
+    c.lineTo(x-35,y+43);
+    c.lineTo(x-12,y+35);
+    c.lineTo(x+5,y+53);
+    c.lineTo(x+24,y+36);
+    c.lineTo(x+38,y+45);
+    c.closePath();
+    c.fill();
+  });
+
+  // BACKGROUND SNOW HILL
+  c.fillStyle = '#e6f3fa';
+  c.beginPath();
+  c.moveTo(0, 405);
+  c.quadraticCurveTo(230, 335, 440, 410);
+  c.quadraticCurveTo(690, 335, 900, 405);
+  c.lineTo(900, 600);
+  c.lineTo(0, 600);
+  c.closePath();
+  c.fill();
+
+  // CHRISTMAS HOUSES
+  function house(x, y, s){
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+
+    c.fillStyle = '#18334b';
+    c.fillRect(0, 35, 115, 100);
+
+    c.fillStyle = '#8c3541';
+    c.beginPath();
+    c.moveTo(-15, 40);
+    c.lineTo(55, -15);
+    c.lineTo(130, 40);
+    c.closePath();
+    c.fill();
+
+    c.fillStyle = '#fff0bd';
+    c.shadowColor = '#ffd56a';
+    c.shadowBlur = 18;
+    c.fillRect(17, 65, 24, 29);
+    c.fillRect(72, 65, 24, 29);
+    c.shadowBlur = 0;
+
+    c.fillStyle = '#382d3c';
+    c.fillRect(48, 91, 22, 44);
+
+    c.restore();
+  }
+
+  house(90, 370, 1);
+  house(675, 365, 1.05);
+  house(315, 405, .65);
+
+  // PINE TREES
+  function tree(x, y, s){
+    c.save();
+    c.translate(x, y);
+    c.scale(s, s);
+
+    c.fillStyle = '#583b2d';
+    c.fillRect(-9, 55, 18, 45);
+
+    for(let i = 0; i < 3; i++){
+      const yy = i * 37;
+
+      c.fillStyle = i % 2 === 0 ? '#07513f' : '#086047';
+      c.beginPath();
+      c.moveTo(0, yy - 25);
+      c.lineTo(-43 + i * 8, yy + 38);
+      c.lineTo(43 - i * 8, yy + 38);
+      c.closePath();
+      c.fill();
+    }
+
+    const lights = [
+      [-18,12], [15,25], [-9,47], [23,60], [-22,75]
+    ];
+
+    lights.forEach(([lx,ly],i) => {
+      c.fillStyle = i % 2 ? '#ffd45b' : '#f9f5dc';
+      c.shadowColor = c.fillStyle;
+      c.shadowBlur = 12;
+      c.beginPath();
+      c.arc(lx, ly, 4, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    c.shadowBlur = 0;
+    c.fillStyle = '#ffd45b';
+    c.beginPath();
+    c.arc(0, -23, 8, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  tree(55, 420, 1.05);
+  tree(825, 420, 1.15);
+  tree(600, 450, .65);
+
+  // SANTA SLEIGH IN SKY
+  c.save();
+  c.translate(435, 190);
+  c.scale(.85, .85);
+
+  // Reindeer
+  c.strokeStyle = '#9a633d';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+
+  for(let i = 0; i < 3; i++){
+    const x = i * 42;
+
+    c.beginPath();
+    c.moveTo(x, 5);
+    c.lineTo(x + 8, -13);
+    c.lineTo(x + 16, 4);
+    c.moveTo(x + 8, -13);
+    c.lineTo(x - 3, -25);
+    c.moveTo(x + 8, -13);
+    c.lineTo(x + 19, -27);
+    c.stroke();
+
+    c.fillStyle = '#b77b4b';
+    c.beginPath();
+    c.arc(x + 8, 2, 10, 0, Math.PI * 2);
     c.fill();
   }
 
-  c.fillStyle='#fff';
-  c.font='23px Trebuchet MS';
-  wrapText(c,message,450,455,760,32);
+  // Sleigh
+  c.fillStyle = '#c72d3e';
+  c.beginPath();
+  c.moveTo(100, 0);
+  c.lineTo(175, 0);
+  c.lineTo(160, 26);
+  c.lineTo(112, 26);
+  c.closePath();
+  c.fill();
 
-  c.fillStyle='#ffd25a';
-  c.font='bold 22px Trebuchet MS';
+  c.strokeStyle = '#ffd25a';
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(102, 27);
+  c.quadraticCurveTo(135, 42, 180, 25);
+  c.stroke();
 
+  // Santa
+  c.fillStyle = '#d82e40';
+  c.beginPath();
+  c.arc(132, -9, 15, 0, Math.PI * 2);
+  c.fill();
+
+  c.fillStyle = '#fff';
+  c.beginPath();
+  c.arc(132, -20, 13, Math.PI, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.arc(132, -34, 5, 0, Math.PI * 2);
+  c.fill();
+
+  // Gift sack
+  c.fillStyle = '#a72b3c';
+  c.beginPath();
+  c.arc(158, -12, 14, 0, Math.PI * 2);
+  c.fill();
+
+  c.restore();
+
+  // FALLING SNOW
+  for(let i = 0; i < 125; i++){
+    const x = (i * 113 + 29) % W;
+    const y = (i * 83 + 17) % H;
+
+    c.globalAlpha = .4 + (i % 5) * .12;
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.arc(x, y, (i % 3) + 1, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+
+  // DARK TEXT BACKGROUND
+  const shade = c.createLinearGradient(0, 0, 0, 175);
+  shade.addColorStop(0, 'rgba(3,12,29,.78)');
+  shade.addColorStop(1, 'rgba(3,12,29,0)');
+  c.fillStyle = shade;
+  c.fillRect(0, 0, W, 180);
+
+  // MAIN GREETING
+  c.textAlign = 'center';
+  c.shadowColor = 'rgba(255,190,65,.5)';
+  c.shadowBlur = 15;
+  c.fillStyle = '#ffe09a';
+  c.font = 'bold 62px Georgia';
+  c.fillText('Merry Christmas', 450, 82);
+  c.shadowBlur = 0;
+
+  c.fillStyle = '#fff';
+  c.font = '23px Georgia';
   c.fillText(
-    `From ${sender} · Score ${Math.floor(score)} · Gifts ${gifts}`,
-    450,555
+    friend ? `For ${friend}` : 'A little magic, just for you',
+    450, 125
   );
-}
 
-['senderName','friendName','greeting'].forEach(id=>{
-  document.getElementById(id).addEventListener('input',drawGreetingCard);
-});
+  // DECORATIVE DIVIDER
+  c.strokeStyle = '#ffd25a';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(320, 151);
+  c.lineTo(580, 151);
+  c.stroke();
+
+  // MESSAGE PANEL
+  c.fillStyle = 'rgba(5,23,45,.78)';
+  c.beginPath();
+  c.roundRect(155, 455, 590, 88, 16);
+  c.fill();
+
+  c.strokeStyle = 'rgba(255,210,90,.65)';
+  c.lineWidth = 2;
+  c.stroke();
+
+  c.fillStyle = '#fff';
+  c.font = 'italic 24px Georgia';
+  wrapText(c, message, 450, 487, 530, 30);
+
+  // SENDER AND SCORE
+  c.fillStyle = '#ffe09a';
+  c.font = 'bold 18px Trebuchet MS';
+  c.fillText(
+    `With love, ${sender}  |  Score: ${Math.floor(score)}  |  Gifts: ${gifts}`,
+    450, 570
+  );
+
+  // GOLDEN OUTER FRAME
+  c.strokeStyle = '#e8bd62';
+  c.lineWidth = 7;
+  c.strokeRect(8, 8, 884, 584);
+
+  c.strokeStyle = 'rgba(255,255,255,.6)';
+  c.lineWidth = 1;
+  c.strokeRect(18, 18, 864, 564);
+}
 
 
 
