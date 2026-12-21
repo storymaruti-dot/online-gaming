@@ -614,6 +614,18 @@ button:active {
   }
 }
 
+.card-reward.hide {
+  display: none;
+}
+
+#cardReward {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
 </style>
 </head>
 
@@ -647,40 +659,48 @@ button:active {
     <p id="result"></p>
   </div>
 
-  <div class="christmas-card-heading">
-    <h2>🎄 Create Your Christmas Card</h2>
-    <p>Share a little Christmas happiness!</p>
+  <div id="cardReward" class="card-reward hide">
+
+    <div class="christmas-card-heading">
+      <h2 id="rewardTitle">🎄 Christmas Card Unlocked!</h2>
+      <p id="rewardDescription">Share a little Christmas happiness!</p>
+    </div>
+
+    <div class="row">
+      <label class="field">
+        Your name
+        <input id="senderName" maxlength="24" placeholder="Enter your name">
+      </label>
+
+      <label class="field">
+        Friend's name
+        <input id="friendName" maxlength="24" placeholder="Enter friend's name">
+      </label>
+    </div>
+
+    <label class="field greeting-field">
+      Your Christmas message
+      <textarea id="greeting">Wishing you a magical Christmas filled with happiness, love and beautiful surprises!</textarea>
+    </label>
+
+    <div id="cardPreview">
+      <canvas id="cardCanvas" width="900" height="600"></canvas>
+    </div>
+
+    <div class="row card-actions">
+      <button id="shareCard">🎄 Share Christmas Card</button>
+    </div>
+
+    <p class="note">Made with Christmas magic ❤️</p>
+
   </div>
 
   <div class="row">
-    <label class="field">
-      Your name
-      <input id="senderName" maxlength="24" placeholder="Enter your name">
-    </label>
-
-    <label class="field">
-      Friend's name
-      <input id="friendName" maxlength="24" placeholder="Enter friend's name">
-    </label>
-  </div>
-
-  <label class="field greeting-field">
-    Your Christmas message
-    <textarea id="greeting">Wishing you a magical Christmas filled with happiness, love and beautiful surprises!</textarea>
-  </label>
-
-  <div id="cardPreview">
-    <canvas id="cardCanvas" width="900" height="600"></canvas>
-  </div>
-
-  <div class="row card-actions">
-    <button id="shareCard">🎄 Share Christmas Card</button>
     <button class="secondary" id="again">🔄 Play Again</button>
   </div>
 
-  <p class="note">Made with Christmas magic ❤️</p>
-
 </section>
+
  
 <div class="ad" style="width:100%; min-height:250px; border:0; opacity:1; margin:10px 0;">
   <div style="width:300px; height:250px; margin:auto;">
@@ -834,26 +854,49 @@ function spawn(){
   });
 }
 
+
 function die(){
-  state='over';
+  state = 'over';
 
-  const s=Math.floor(score);
+  const s = Math.floor(score);
 
-  if(s>best){
-    best=s;
-    try{
-      localStorage.setItem('ssr_best',best);
-    }catch(e){}
+  if(s > best){
+    best = s;
+    try {
+      localStorage.setItem('ssr_best', best);
+    } catch(e){}
   }
 
-  document.getElementById('result').textContent=
-  `Score ${s} · Gifts ${gifts} · Best ${best}`;
+  document.getElementById('result').textContent =
+    `Score ${s} · Gifts ${gifts} · Best ${best}`;
+
+  const reward = document.getElementById('cardReward');
+
+  if(s >= 400){
+    reward.classList.remove('hide');
+
+    if(s >= 1000){
+      document.getElementById('rewardTitle').textContent =
+        '👑 Premium Christmas Card Unlocked!';
+
+      document.getElementById('rewardDescription').textContent =
+        'You earned our exclusive luxury Christmas card!';
+    } else {
+      document.getElementById('rewardTitle').textContent =
+        '🎄 Christmas Card Unlocked!';
+
+      document.getElementById('rewardDescription').textContent =
+        'Congratulations! Create and share your Christmas card.';
+    }
+
+    drawGreetingCard();
+
+  } else {
+    reward.classList.add('hide');
+  }
 
   const gameOverSection = document.getElementById('over');
-
   gameOverSection.classList.remove('hide');
-
-  drawGreetingCard();
 
   setTimeout(() => {
     gameOverSection.scrollIntoView({
@@ -862,6 +905,7 @@ function die(){
     });
   }, 150);
 }
+
 
 function hit(ax,ay,aw,ah,bx,by,bw,bh){
   return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by;
@@ -1193,6 +1237,11 @@ function draw(){
 
 /* CHRISTMAS GREETING CARD */
 
+  
+const christmasCardBg = new Image();
+christmasCardBg.src = 'assets/christmas-card-bg.png';
+
+  
 function wrapText(c,text,x,y,max,lineHeight){
   let line='';
 
@@ -1222,6 +1271,57 @@ function drawGreetingCard(){
     'Wishing you a magical Christmas!';
 
   const W = 900, H = 600;
+
+  // PREMIUM CHRISTMAS CARD — SCORE 1000+
+  if (Math.floor(score) >= 1000) {
+
+    // Wait until premium background image loads
+    if (!christmasCardBg.complete) {
+      christmasCardBg.onload = drawGreetingCard;
+      return;
+    }
+
+    // Draw premium background
+    if (christmasCardBg.naturalWidth > 0) {
+      c.clearRect(0, 0, W, H);
+      c.drawImage(christmasCardBg, 0, 0, W, H);
+
+      // Personal message panel
+      c.fillStyle = 'rgba(5,15,35,0.72)';
+      c.beginPath();
+      c.roundRect(120, 475, 660, 110, 18);
+      c.fill();
+
+      c.strokeStyle = '#e8bd62';
+      c.lineWidth = 2;
+      c.stroke();
+
+      c.textAlign = 'center';
+
+      // Friend's name
+      c.fillStyle = '#ffe09a';
+      c.font = 'bold 25px Georgia';
+      c.fillText(
+        friend ? `For ${friend}` : 'A Special Christmas Wish',
+        450, 510
+      );
+
+      // Personal message
+      c.fillStyle = '#ffffff';
+      c.font = 'italic 20px Georgia';
+      wrapText(c, message, 450, 540, 590, 24);
+
+      // Sender and score
+      c.fillStyle = '#ffe09a';
+      c.font = 'bold 16px Georgia';
+      c.fillText(
+        `With love, ${sender} | Score: ${Math.floor(score)} | Gifts: ${gifts}`,
+        450, 575
+      );
+
+      return;
+    }
+  }
 
   c.clearRect(0, 0, W, H);
   c.textAlign = 'center';
