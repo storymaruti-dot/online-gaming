@@ -1241,7 +1241,11 @@ function draw(){
 const christmasCardBg = new Image();
 christmasCardBg.src = 'assets/christmas-card-bg.png';
 
-  
+ christmasCardBg.onload = () => {
+  if (state === 'over' && Math.floor(score) >= 1000) {
+    drawGreetingCard();
+  }
+}; 
 function wrapText(c,text,x,y,max,lineHeight){
   let line='';
 
@@ -1628,7 +1632,14 @@ function drawGreetingCard(){
   c.strokeRect(18, 18, 864, 564);
 }
 
-
+// Automatically update card when details change
+['senderName', 'friendName', 'greeting'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    if (state === 'over' && Math.floor(score) >= 400) {
+      drawGreetingCard();
+    }
+  });
+});
 
 document.getElementById('shareCard').onclick = async () => {
   drawGreetingCard();
