@@ -740,6 +740,25 @@ button:active {
 const cv=document.getElementById('c');
 const ctx=cv.getContext('2d');
 
+/* CHRISTMAS BACKGROUND MUSIC */
+
+const bgMusic = new Audio('assets/christmas-bg.mp3');
+
+bgMusic.loop = true;
+bgMusic.volume = 0.35;
+bgMusic.preload = 'auto';
+
+function playBackgroundMusic() {
+  bgMusic.play().catch(error => {
+    console.log('Music playback could not start:', error);
+  });
+}
+
+function stopBackgroundMusic() {
+  bgMusic.pause();
+  bgMusic.currentTime = 0;
+}
+
 let W,H,dpr;
 
 function resize(){
@@ -824,9 +843,12 @@ addEventListener('keydown',e=>{
 
 cv.addEventListener('pointerdown',lift);
 
+
 function start(){
   reset();
   state='play';
+
+  playBackgroundMusic();
 
   document.getElementById('start').classList.add('hide');
   document.getElementById('over').classList.add('hide');
@@ -854,9 +876,9 @@ function spawn(){
   });
 }
 
-
 function die(){
   state = 'over';
+  stopBackgroundMusic();
 
   const s = Math.floor(score);
 
