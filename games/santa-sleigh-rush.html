@@ -625,7 +625,62 @@ button:active {
   align-items: center;
   gap: 14px;
 }
+/* REWARD INFORMATION */
 
+.reward-info {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 8px;
+  color: #ffe09a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+
+/* GAME OVER INSIDE GAME CANVAS */
+
+#stage {
+  position: relative;
+  isolation: isolate;
+}
+
+#over.game-over-section {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border-radius: 12px;
+  overflow-y: auto;
+  justify-content: center;
+  background: rgba(5, 17, 39, .94);
+  backdrop-filter: blur(8px);
+}
+
+#over.game-over-section.hide {
+  display: none;
+}
+
+#over .gameover-header {
+  flex-shrink: 0;
+}
+
+@media(max-width:520px) {
+  .reward-info {
+    gap: 5px 10px;
+    font-size: 10px;
+  }
+
+  #over.game-over-section {
+    padding: 12px 9px;
+    justify-content: flex-start;
+  }
+}
 </style>
 </head>
 
@@ -634,7 +689,11 @@ button:active {
 
 <div class="brand">
   🎄 BUILD YOUR SANTA
-  <small>CREATE · PLAY · SHARE CHRISTMAS MAGIC</small>
+
+  <div class="reward-info">
+    <span>🎁 400–999: Christmas Card</span>
+    <span>👑 1000+: Premium Card</span>
+  </div>
 </div>
 
 <div id="challenge"></div>
@@ -649,6 +708,9 @@ button:active {
   <button id="play">Play Now 🎮</button>
   <p class="note">Play, create a Christmas card and challenge your friends!</p>
 </div>
+  </div> <!-- START PANEL -->
+
+</section>
 </div>
  
 <section id="over" class="game-over-section hide">
@@ -919,16 +981,7 @@ function die(){
 
   const gameOverSection = document.getElementById('over');
   gameOverSection.classList.remove('hide');
-
-  setTimeout(() => {
-    gameOverSection.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-  }, 150);
 }
-
-
 function hit(ax,ay,aw,ah,bx,by,bw,bh){
   return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by;
 }
@@ -1298,56 +1351,65 @@ function drawGreetingCard(){
 
   const W = 900, H = 600;
 
-  // PREMIUM CHRISTMAS CARD — SCORE 1000+
-  if (Math.floor(score) >= 1000) {
+// PREMIUM CHRISTMAS CARD — SCORE 1000+
+if (Math.floor(score) >= 1000) {
 
-    // Wait until premium background image loads
-    if (!christmasCardBg.complete) {
-      christmasCardBg.onload = drawGreetingCard;
-      return;
-    }
-
-    // Draw premium background
-    if (christmasCardBg.naturalWidth > 0) {
-      c.clearRect(0, 0, W, H);
-      c.drawImage(christmasCardBg, 0, 0, W, H);
-
-      // Personal message panel
-      c.fillStyle = 'rgba(5,15,35,0.72)';
-      c.beginPath();
-      c.roundRect(120, 475, 660, 110, 18);
-      c.fill();
-
-      c.strokeStyle = '#e8bd62';
-      c.lineWidth = 2;
-      c.stroke();
-
-      c.textAlign = 'center';
-
-      // Friend's name
-      c.fillStyle = '#ffe09a';
-      c.font = 'bold 25px Georgia';
-      c.fillText(
-        friend ? `For ${friend}` : 'A Special Christmas Wish',
-        450, 510
-      );
-
-      // Personal message
-      c.fillStyle = '#ffffff';
-      c.font = 'italic 20px Georgia';
-      wrapText(c, message, 450, 540, 590, 24);
-
-      // Sender and score
-      c.fillStyle = '#ffe09a';
-      c.font = 'bold 16px Georgia';
-      c.fillText(
-        `With love, ${sender} | Score: ${Math.floor(score)} | Gifts: ${gifts}`,
-        450, 575
-      );
-
-      return;
-    }
+  if (!christmasCardBg.complete) {
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = '#07152b';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#ffe09a';
+    c.font = 'bold 28px Georgia';
+    c.textAlign = 'center';
+    c.fillText('Preparing Your Premium Card...', 450, 300);
+    return;
   }
+
+  if (christmasCardBg.naturalWidth === 0) {
+    c.clearRect(0, 0, W, H);
+    c.fillStyle = '#07152b';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#ffffff';
+    c.font = '24px Georgia';
+    c.textAlign = 'center';
+    c.fillText('Premium Card Image Failed to Load', 450, 300);
+    return;
+  }
+
+  c.clearRect(0, 0, W, H);
+  c.drawImage(christmasCardBg, 0, 0, W, H);
+
+  c.fillStyle = 'rgba(5,15,35,0.72)';
+  c.beginPath();
+  c.roundRect(120, 475, 660, 110, 18);
+  c.fill();
+
+  c.strokeStyle = '#e8bd62';
+  c.lineWidth = 2;
+  c.stroke();
+
+  c.textAlign = 'center';
+
+  c.fillStyle = '#ffe09a';
+  c.font = 'bold 25px Georgia';
+  c.fillText(
+    friend ? `For ${friend}` : 'A Special Christmas Wish',
+    450, 510
+  );
+
+  c.fillStyle = '#ffffff';
+  c.font = 'italic 20px Georgia';
+  wrapText(c, message, 450, 540, 590, 24);
+
+  c.fillStyle = '#ffe09a';
+  c.font = 'bold 16px Georgia';
+  c.fillText(
+    `With love, ${sender} | Score: ${Math.floor(score)} | Gifts: ${gifts}`,
+    450, 575
+  );
+
+  return;
+}
 
   c.clearRect(0, 0, W, H);
   c.textAlign = 'center';
