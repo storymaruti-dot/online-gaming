@@ -13,3 +13,34 @@
 .word-art{background:linear-gradient(135deg,#2b8c91,#17405d)}
 .tic-art{background:linear-gradient(135deg,#7651b9,#26336e)}
 @media(min-width:951px){.category-grid{grid-template-columns:repeat(4,1fr)}}
+.mystery-art {
+  background: linear-gradient(
+    135deg,
+    #100b2e,
+    #44206b,
+    #b34b32
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.mystery-art span {
+  font-size: 65px;
+  filter: drop-shadow(0 0 15px #ffc04d);
+  transition: transform 0.3s ease;
+}
+
+.mystery-art:hover span {
+  transform: scale(1.15);
+}
+
+.mystery-art small {
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #ffd166;
+}
